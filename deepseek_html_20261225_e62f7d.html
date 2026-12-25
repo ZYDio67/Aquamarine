@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENDEM — Глубинный Skyblock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#05070f;--bg-mid:#0a0f1c;--bg-light:#111a2e;
+  --cyan:#22d3ee;--teal:#14b8a6;--purple:#a855f7;--pink:#ec4899;--gold:#fbbf24;
+  --red:#ef4444;--green:#22c55e;
+  --text:#e6edf7;--text-2:#93a4bd;--text-3:#5b6b85;
+  --border:rgba(34,211,238,.12);--glow:rgba(34,211,238,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg-deep);color:var(--text);overflow-x:hidden;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.font-display{font-family:'Unbounded',sans-serif;letter-spacing:-.02em}
+::selection{background:var(--cyan);color:var(--bg-deep)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--purple));border-radius:10px}
+
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99999;border-radius:50%;mix-blend-mode:screen}
+.cursor-dot{width:6px;height:6px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.cursor-ring{width:38px;height:38px;border:1.5px solid rgba(34,211,238,.5);transition:transform .25s cubic-bezier(.16,1,.3,1),width .2s,height .2s,border-color .2s,background .2s}
+.cursor-ring.hover{width:64px;height:64px;border-color:var(--purple);background:rgba(168,85,247,.08)}
+@media(hover:none){.cursor-dot,.cursor-ring{display:none}}
+
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,transparent 0%,rgba(5,7,15,.4) 60%,rgba(5,7,15,.95) 100%)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:1.1rem 2.5rem;display:flex;justify-content:space-between;align-items:center;transition:padding .35s,background .35s,border-color .35s;border-bottom:1px solid transparent}
+nav.scrolled{padding:.7rem 2.5rem;background:rgba(5,7,15,.75);backdrop-filter:blur(20px) saturate(150%);border-bottom-color:var(--border)}
+.logo{font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.35rem;letter-spacing:.15em;background:linear-gradient(120deg,var(--cyan),var(--purple) 50%,var(--pink));background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:logoShift 6s ease infinite;cursor:pointer}
+@keyframes logoShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center}
+.nav-links a{color:var(--text-2);text-decoration:none;font-size:.8rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;position:relative;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:1.5px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .35s cubic-bezier(.16,1,.3,1)}
+.nav-links a:hover{color:var(--cyan)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{padding:.55rem 1.4rem;border:1px solid var(--border);border-radius:999px;background:rgba(34,211,238,.06);color:var(--cyan)!important;font-weight:700;transition:background .3s,box-shadow .3s,transform .3s}
+.nav-cta:hover{background:rgba(34,211,238,.18);box-shadow:0 0 24px var(--glow);transform:translateY(-1px)}
+.nav-cta::after{display:none}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.4rem}
+.burger span{width:24px;height:2px;background:var(--cyan);transition:.3s}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:9rem 2rem 5rem;position:relative;z-index:10}
+.hero-badge{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem 1.3rem;margin-bottom:2rem;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);animation:badgePulse 3.5s ease-in-out infinite}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:dotBlink 1.6s infinite}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,.18)}50%{box-shadow:0 0 32px 6px rgba(34,211,238,.09)}}
+.hero h1{font-size:clamp(2.6rem,7vw,5.4rem);font-weight:900;line-height:1.02;margin-bottom:1.6rem;max-width:1000px}
+.hero h1 .grad{background:linear-gradient(110deg,var(--cyan) 0%,var(--purple) 45%,var(--pink) 100%);background-size:220% 220%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:logoShift 8s ease infinite}
+.hero p.sub{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--text-2);max-width:620px;margin-bottom:2.8rem;font-weight:300}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3.5rem}
+.btn{position:relative;display:inline-flex;align-items:center;gap:.7rem;padding:1rem 2.4rem;font-family:'Unbounded',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.04em;text-decoration:none;border-radius:14px;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;cursor:pointer;border:none;color:inherit}
+.btn-primary{background:linear-gradient(120deg,var(--cyan),var(--teal));color:#04121a;box-shadow:0 8px 32px rgba(34,211,238,.28)}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%);transition:transform .7s}
+.btn-primary:hover::before{transform:translateX(120%)}
+.btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 48px rgba(34,211,238,.45)}
+.btn-ghost{background:rgba(255,255,255,.03);color:var(--text);border:1px solid var(--border);backdrop-filter:blur(10px)}
+.btn-ghost:hover{transform:translateY(-3px);border-color:rgba(168,85,247,.5);box-shadow:0 10px 40px rgba(168,85,247,.2)}
+.btn-small{padding:.6rem 1.2rem;font-size:.75rem;border-radius:10px}
+
+.hero-stats{display:flex;gap:3.5rem;flex-wrap:wrap;justify-content:center}
+.stat{text-align:center}
+.stat-value{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(1.8rem,3vw,2.6rem);color:var(--cyan);display:block;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 0 28px rgba(34,211,238,.45)}
+.stat-label{font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.14em;margin-top:.5rem;display:block}
+.depth-meter{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;font-size:.72rem;color:var(--text-3);letter-spacing:.2em;text-transform:uppercase}
+.depth-arrow{font-size:1rem;color:var(--cyan);animation:depthBounce 2s ease-in-out infinite}
+@keyframes depthBounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(7px);opacity:1}}
+
+/* SECTIONS */
+section{padding:7rem 2.5rem;position:relative;z-index:10;max-width:1280px;margin:0 auto}
+.section-header{margin-bottom:3.5rem;max-width:680px}
+.section-number{font-family:'Unbounded',sans-serif;font-size:.72rem;font-weight:600;color:var(--cyan);letter-spacing:.28em;text-transform:uppercase;margin-bottom:.9rem;display:flex;align-items:center;gap:.8rem}
+.section-number::before{content:'';width:32px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.section-header h2{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:800;line-height:1.1;margin-bottom:1rem}
+.section-header p{color:var(--text-2);font-size:1.05rem;font-weight:300;max-width:580px}
+.zone-divider{display:flex;align-items:center;gap:1.2rem;margin:3rem 0;color:var(--text-3);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;font-family:'Unbounded',sans-serif}
+.zone-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+/* HUD ПАНЕЛЬ ИГРОКА (фиксированная) */
+.player-hud{position:fixed;bottom:1.5rem;right:1.5rem;z-index:900;display:flex;flex-direction:column;gap:.7rem;align-items:flex-end;pointer-events:none}
+.hud-box{background:rgba(5,7,15,.85);border:1px solid var(--border);border-radius:14px;padding:.8rem 1.1rem;backdrop-filter:blur(16px);pointer-events:auto;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.hud-row{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;padding:.2rem 0;font-family:'Unbounded',sans-serif}
+.hud-row span:first-child{color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;font-size:.65rem}
+.hud-row b{color:var(--cyan);font-variant-numeric:tabular-nums}
+.hud-row b.gold{color:var(--gold)}
+.hud-xp-bar{height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-top:.5rem}
+.hud-xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .5s cubic-bezier(.16,1,.3,1);box-shadow:0 0 10px var(--cyan)}
+
+/* УВЕДОМЛЕНИЯ */
+.notifications{position:fixed;top:5rem;right:1.5rem;z-index:950;display:flex;flex-direction:column;gap:.6rem;pointer-events:none}
+.notif{background:rgba(5,7,15,.9);border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:.8rem 1.1rem;backdrop-filter:blur(16px);min-width:240px;font-size:.82rem;animation:notifIn .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.notif b{color:var(--cyan);display:block;font-family:'Unbounded',sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.2rem}
+.notif.gold{border-left-color:var(--gold)}.notif.gold b{color:var(--gold)}
+.notif.purple{border-left-color:var(--purple)}.notif.purple b{color:var(--purple)}
+.notif.red{border-left-color:var(--red)}.notif.red b{color:var(--red)}
+@keyframes notifIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* МОДАЛКА */
+.modal-backdrop{position:fixed;inset:0;z-index:9500;background:rgba(5,7,15,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:2rem;opacity:0;transition:opacity .3s}
+.modal-backdrop.open{display:flex;opacity:1}
+.modal{background:linear-gradient(160deg,rgba(17,26,46,.98),rgba(5,7,15,.98));border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:500px;width:100%;max-height:85vh;overflow-y:auto;animation:modalIn .4s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 80px rgba(0,0,0,.7)}
+@keyframes modalIn{from{transform:scale(.9) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal h3{font-size:1.4rem;margin-bottom:1.2rem}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--text-3);font-size:1.5rem;cursor:pointer;padding:.3rem .6rem;transition:color .3s}
+.modal-close:hover{color:var(--pink)}
+.modal-relative{position:relative}
+
+/* ═══ ПОГРУЖЕНИЕ ═══ */
+.dive-section{position:relative;z-index:10;max-width:1280px;margin:0 auto;padding:0 2.5rem}
+.dive-controls{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.dive-depth{font-family:'Unbounded',sans-serif;font-weight:800;font-size:1.8rem;color:var(--cyan);text-shadow:0 0 30px var(--glow)}
+.dive-depth.over{color:var(--red);text-shadow:0 0 30px rgba(239,68,68,.6)}
+.dive-viewport{position:relative;height:420px;background:linear-gradient(180deg,#0a1a2e 0%,#05070f 100%);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:filter .5s}
+.dive-viewport.deep{filter:brightness(.4) saturate(1.4) hue-rotate(15deg)}
+.dive-viewport.verydeep{filter:brightness(.25) saturate(1.6) hue-rotate(30deg)}
+.dive-canvas{position:absolute;inset:0;width:100%;height:100%}
+.dive-hud{position:absolute;top:1.2rem;left:1.2rem;right:1.2rem;z-index:5;display:flex;justify-content:space-between;gap:1rem;pointer-events:none;flex-wrap:wrap}
+.dive-chip{background:rgba(5,7,15,.7);border:1px solid var(--border);border-radius:10px;padding:.55rem 1rem;backdrop-filter:blur(12px);font-family:'Unbounded',sans-serif;font-size:.72rem;letter-spacing:.1em;color:var(--cyan);display:flex;align-items:center;gap:.5rem}
+.dive-chip b{color:var(--text);font-size:.95rem}
+.dive-chip.red{color:var(--red);border-color:rgba(239,68,68,.4)}
+.dive-slider{position:absolute;bottom:1.2rem;left:1.2rem;right:1.2rem;z-index:5}
+.dive-slider input{width:100%;-webkit-appearance:none;background:linear-gradient(90deg,var(--cyan),var(--purple));height:6px;border-radius:6px;outline:none;cursor:pointer}
+.dive-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--cyan);border:3px solid var(--bg-deep);box-shadow:0 0 20px var(--cyan);cursor:grab}
+.dive-slider input::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.15)}
+.dive-slider input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--cyan);border:3px solid var(--bg-deep);box-shadow:0 0 20px var(--cyan);cursor:grab;border:none}
+.dive-zone-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(1.4rem,4vw,2.6rem);color:rgba(255,255,255,.9);text-shadow:0 0 40px rgba(34,211,238,.7);pointer-events:none;text-align:center;letter-spacing:.05em;transition:opacity .4s;opacity:0;white-space:nowrap}
+.dive-zone-label.show{opacity:1}
+.dive-warning{position:absolute;top:1.2rem;left:50%;transform:translateX(-50%);z-index:7;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:var(--red);padding:.5rem 1.2rem;border-radius:999px;font-family:'Unbounded',sans-serif;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:0;pointer-events:none;animation:warningPulse 1s ease-in-out infinite}
+.dive-warning.show{opacity:1}
+@keyframes warningPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 24px 6px rgba(239,68,68,.2)}}
+
+/* ═══ КАРТОЧКИ СУЩЕСТВ ═══ */
+.creatures-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.4rem;perspective:1200px}
+.creature-card{position:relative;background:linear-gradient(160deg,rgba(17,26,46,.9),rgba(10,15,28,.95));border:1px solid var(--border);border-radius:18px;padding:1.6rem;transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .4s,box-shadow .4s;transform-style:preserve-3d;overflow:hidden;cursor:pointer}
+.creature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));opacity:0;transition:opacity .4s}
+.creature-card::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(34,211,238,.1),transparent 60%);opacity:0;transition:opacity .4s}
+.creature-card:hover{border-color:rgba(34,211,238,.35);box-shadow:0 24px 64px rgba(34,211,238,.12),0 0 0 1px rgba(34,211,238,.15)}
+.creature-card:hover::before,.creature-card:hover::after{opacity:1}
+.creature-card .glyph{font-size:2.4rem;margin-bottom:.9rem;display:block;filter:drop-shadow(0 0 16px rgba(34,211,238,.35));transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.creature-card:hover .glyph{transform:scale(1.18) rotate(-6deg)}
+.creature-rarity{display:inline-block;padding:.22rem .75rem;border-radius:6px;font-size:.65rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.9rem;font-family:'Unbounded',sans-serif}
+.rarity-legendary{background:rgba(168,85,247,.14);color:#c084fc;border:1px solid rgba(168,85,247,.35)}
+.rarity-epic{background:rgba(236,72,153,.14);color:#f472b6;border:1px solid rgba(236,72,153,.35)}
+.rarity-rare{background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.creature-card h3{font-size:1.15rem;font-weight:700;margin-bottom:1rem}
+.creature-stats .row{display:flex;justify-content:space-between;align-items:center;padding:.42rem 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:.85rem}
+.creature-stats .row:last-child{border-bottom:none}
+.creature-stats .row em{color:var(--text-3);font-style:normal;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.creature-stats .row b{color:var(--text);font-weight:600}
+.price-tag{color:var(--gold)!important;font-family:'Unbounded',sans-serif;font-weight:700}
+.creature-card .catch-btn{margin-top:1rem;width:100%;padding:.6rem;background:rgba(34,211,238,.1);border:1px solid var(--border);border-radius:10px;color:var(--cyan);font-family:'Unbounded',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.08em;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.creature-card .catch-btn:hover{background:rgba(34,211,238,.2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,211,238,.2)}
+.creature-card .catch-btn:disabled{opacity:.4;cursor:not-allowed;background:rgba(255,255,255,.03);color:var(--text-3);border-color:rgba(255,255,255,.05)}
+.creature-card .catch-btn:disabled:hover{transform:none;box-shadow:none}
+
+/* ═══ ИНТЕРАКТИВНАЯ ОХОТА (расширенная) ═══ */
+.hunt-zone{position:relative;background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.06),transparent 60%),linear-gradient(180deg,rgba(10,15,28,.9),rgba(5,7,15,.95));border:1px solid var(--border);border-radius:22px;overflow:hidden;min-height:480px;cursor:crosshair;margin-top:2rem}
+.hunt-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hunt-overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;transition:opacity .4s}
+.hunt-title{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.hunt-hint{font-size:.8rem;color:var(--text-3);letter-spacing:.16em;text-transform:uppercase}
+.hunt-hud{position:absolute;top:1.4rem;left:1.4rem;right:1.4rem;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:'Unbounded',sans-serif;font-size:.72rem;letter-spacing:.1em;gap:1rem;flex-wrap:wrap}
+.hud-chip{background:rgba(5,7,15,.7);border:1px solid var(--border);border-radius:10px;padding:.55rem 1rem;backdrop-filter:blur(12px);color:var(--cyan);display:flex;align-items:center;gap:.4rem}
+.hud-chip b{color:var(--text);font-size:.95rem}
+.hud-chip.gold{color:var(--gold)}
+.hud-chip.red{color:var(--red)}
+.hud-chip.green{color:var(--green)}
+.hunt-timer-bar{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));z-index:6;transition:width .1s linear;width:100%;box-shadow:0 0 10px var(--cyan)}
+.combo-pop{position:absolute;z-index:8;pointer-events:none;font-family:'Unbounded',sans-serif;font-weight:800;font-size:1.4rem;color:var(--cyan);text-shadow:0 0 20px var(--cyan);animation:comboPop .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes comboPop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-120%) scale(.9);opacity:0}}
+
+/* ═══ МИНИ-ИГРА «ЛЕВИАФАН» ═══ */
+.boss-section{position:relative;text-align:center;padding:3rem 2rem;margin-top:2rem;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(168,85,247,.18),transparent 65%),radial-gradient(ellipse at 50% 0%,rgba(236,72,153,.08),transparent 60%),linear-gradient(180deg,rgba(10,15,28,.6),rgba(5,7,15,.95));border:1px solid rgba(168,85,247,.2)}
+.boss-arena{position:relative;height:340px;margin:1.5rem auto;max-width:720px;background:radial-gradient(ellipse at 50% 50%,rgba(168,85,247,.08),transparent 60%);border-radius:20px;border:1px dashed rgba(168,85,247,.25);overflow:hidden;cursor:crosshair}
+.boss-canvas{position:absolute;inset:0;width:100%;height:100%}
+.boss-hud{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;font-family:'Unbounded',sans-serif;font-size:.75rem;letter-spacing:.1em;flex-wrap:wrap}
+.boss-hp-bar{width:min(400px,100%);height:14px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;border:1px solid rgba(168,85,247,.3);margin:0 auto 1rem}
+.boss-hp-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s;box-shadow:0 0 20px var(--purple)}
+.boss-status{font-family:'Unbounded',sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:1rem;min-height:1.2rem}
+.boss-status.fighting{color:var(--pink)}
+.boss-status.victory{color:var(--gold);text-shadow:0 0 20px var(--gold)}
+.boss-status.defeat{color:var(--red)}
+.boss-controls{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ═══ МАГАЗИН ═══ */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;margin-top:2rem}
+.shop-item{background:linear-gradient(160deg,rgba(17,26,46,.85),rgba(10,15,28,.9));border:1px solid var(--border);border-radius:16px;padding:1.4rem;text-align:center;transition:transform .3s,border-color .3s;position:relative;overflow:hidden}
+.shop-item:hover{transform:translateY(-4px);border-color:rgba(251,191,36,.4)}
+.shop-item.locked{opacity:.5;filter:grayscale(.5)}
+.shop-item.locked::before{content:'🔒';position:absolute;top:.7rem;right:.7rem;font-size:1rem}
+.shop-icon{font-size:2.4rem;margin-bottom:.7rem;display:block;filter:drop-shadow(0 0 12px rgba(251,191,36,.3))}
+.shop-item h4{font-size:.95rem;font-weight:700;margin-bottom:.4rem}
+.shop-item .price{font-family:'Unbounded',sans-serif;font-weight:800;color:var(--gold);font-size:1.05rem;margin:.6rem 0}
+.shop-item .buy-btn{width:100%;padding:.55rem;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);border-radius:8px;color:var(--gold);font-family:'Unbounded',sans-serif;font-weight:700;font-size:.7rem;letter-spacing:.08em;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.shop-item .buy-btn:hover{background:rgba(251,191,36,.25);box-shadow:0 0 20px rgba(251,191,36,.2)}
+.shop-item .buy-btn:disabled{opacity:.4;cursor:not-allowed;background:rgba(255,255,255,.03);color:var(--text-3);border-color:rgba(255,255,255,.05)}
+
+/* ═══ ДОСТИЖЕНИЯ ═══ */
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-top:2rem}
+.ach-card{background:linear-gradient(160deg,rgba(17,26,46,.85),rgba(10,15,28,.9));border:1px solid var(--border);border-radius:14px;padding:1.1rem;transition:all .3s;position:relative;overflow:hidden}
+.ach-card.unlocked{border-color:rgba(251,191,36,.4);background:linear-gradient(160deg,rgba(251,191,36,.06),rgba(10,15,28,.9))}
+.ach-card.unlocked::before{content:'✓';position:absolute;top:.5rem;right:.6rem;color:var(--gold);font-weight:800;font-size:.9rem}
+.ach-icon{font-size:1.8rem;margin-bottom:.5rem;display:block;filter:grayscale(1) opacity(.4);transition:filter .3s}
+.ach-card.unlocked .ach-icon{filter:drop-shadow(0 0 12px rgba(251,191,36,.5))}
+.ach-card h4{font-size:.9rem;font-weight:700;margin-bottom:.3rem}
+.ach-card p{font-size:.75rem;color:var(--text-3)}
+
+/* ═══ СНАРЯЖЕНИЕ ═══ */
+.gear-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.4rem;margin-top:2rem}
+.gear-card{position:relative;background:linear-gradient(160deg,rgba(17,26,46,.85),rgba(10,15,28,.9));border:1px solid var(--border);border-radius:18px;padding:1.8rem;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s;overflow:hidden}
+.gear-card::before{content:'';position:absolute;top:-50%;right:-50%;width:120%;height:120%;background:radial-gradient(circle,rgba(34,211,238,.12),transparent 60%);opacity:0;transition:opacity .5s}
+.gear-card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.35)}
+.gear-card:hover::before{opacity:1}
+.gear-icon{font-size:2.6rem;margin-bottom:1.1rem;display:block;filter:drop-shadow(0 0 14px rgba(34,211,238,.4));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.gear-card:hover .gear-icon{transform:scale(1.15) rotate(8deg)}
+.gear-card h3{font-size:1.05rem;font-weight:700;color:var(--cyan);margin-bottom:.6rem}
+.gear-card p{font-size:.9rem;color:var(--text-2);font-weight:300}
+.gear-tier{position:absolute;top:1.2rem;right:1.2rem;font-family:'Unbounded',sans-serif;font-size:.7rem;font-weight:800;color:var(--purple);letter-spacing:.1em}
+.gear-card.equipped{border-color:var(--gold);box-shadow:0 0 0 1px rgba(251,191,36,.3),0 16px 48px rgba(251,191,36,.12)}
+.gear-card.equipped::after{content:'АКТИВНО';position:absolute;bottom:1rem;right:1rem;font-family:'Unbounded',sans-serif;font-size:.6rem;font-weight:800;color:var(--gold);letter-spacing:.14em;background:rgba(251,191,36,.1);padding:.25rem .6rem;border-radius:6px}
+.gear-card .equip-btn{margin-top:1rem;width:100%;padding:.55rem;background:rgba(34,211,238,.1);border:1px solid var(--border);border-radius:8px;color:var(--cyan);font-family:'Unbounded',sans-serif;font-weight:700;font-size:.7rem;letter-spacing:.08em;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.gear-card .equip-btn:hover{background:rgba(34,211,238,.2)}
+.gear-card .equip-btn.equipped{background:rgba(251,191,36,.15);color:var(--gold);border-color:rgba(251,191,36,.3)}
+
+/* ═══ АУКЦИОН ═══ */
+.auction-table{width:100%;border-collapse:collapse;margin-top:2rem;background:rgba(10,15,28,.6);border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+.auction-table th,.auction-table td{padding:.9rem 1.1rem;text-align:left;font-size:.85rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.auction-table th{font-family:'Unbounded',sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);background:rgba(5,7,15,.6)}
+.auction-table tr:last-child td{border-bottom:none}
+.auction-table tr:hover td{background:rgba(34,211,238,.04)}
+.auction-table .price{color:var(--gold);font-family:'Unbounded',sans-serif;font-weight:700}
+.auction-table .sell-btn{padding:.35rem .9rem;background:rgba(34,211,238,.1);border:1px solid var(--border);border-radius:8px;color:var(--cyan);font-family:'Unbounded',sans-serif;font-weight:700;font-size:.68rem;letter-spacing:.08em;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.auction-table .sell-btn:hover{background:rgba(34,211,238,.25);box-shadow:0 0 16px var(--glow)}
+
+/* ═══ ПРОЧЕЕ ═══ */
+.cta{position:relative;text-align:center;padding:5.5rem 2rem;margin:2rem auto;max-width:1100px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.14),transparent 60%),linear-gradient(160deg,rgba(17,26,46,.9),rgba(5,7,15,.95));border:1px solid var(--border)}
+.cta::before{content:'';position:absolute;inset:-2px;border-radius:26px;padding:2px;background:linear-gradient(120deg,var(--cyan),var(--purple),var(--pink),var(--cyan));background-size:300% 300%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:logoShift 8s ease infinite;opacity:.6;pointer-events:none}
+.cta h2{font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:800;margin-bottom:1rem}
+.cta p{color:var(--text-2);max-width:500px;margin:0 auto 2.2rem;font-weight:300}
+footer{position:relative;z-index:10;padding:3rem 2.5rem;text-align:center;color:var(--text-3);font-size:.82rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.8rem;align-items:center}
+footer a{color:var(--cyan);text-decoration:none;transition:color .3s}
+footer a:hover{color:var(--purple)}
+.footer-links{display:flex;gap:1.8rem;flex-wrap:wrap;justify-content:center}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-stagger>*{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal-stagger.in>*{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  nav{padding:.9rem 1.4rem}nav.scrolled{padding:.6rem 1.4rem}
+  .nav-links{display:none}.burger{display:flex}
+  section,.dive-section{padding:5rem 1.4rem}
+  .hero{padding:7rem 1.4rem 4rem}
+  .hero-stats{gap:2rem}
+  .hunt-zone{min-height:400px}
+  .player-hud{bottom:.8rem;right:.8rem;left:.8rem}.hud-box{min-width:0;flex:1}
+  .notifications{right:.8rem;left:.8rem;top:4.5rem}
+  .boss-arena{height:280px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- УВЕДОМЛЕНИЯ -->
+<div class="notifications" id="notifications"></div>
+
+<!-- HUD ИГРОКА -->
+<div class="player-hud" id="playerHud">
+  <div class="hud-box">
+    <div class="hud-row"><span>Уровень</span><b id="hudLevel">1</b></div>
+    <div class="hud-row"><span>Монеты</span><b class="gold" id="hudCoins">0</b></div>
+    <div class="hud-row"><span>Улов</span><b id="hudCatches">0</b></div>
+    <div class="hud-xp-bar"><div class="hud-xp-fill" id="hudXpFill" style="width:0%"></div></div>
+    <div class="hud-row" style="margin-top:.4rem"><span>До следующего</span><b id="hudXpText">0/100</b></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <div class="logo">ENDEM</div>
+  <ul class="nav-links">
+    <li><a href="#dive">Погружение</a></li>
+    <li><a href="#creatures">Существа</a></li>
+    <li><a href="#hunt">Охота</a></li>
+    <li><a href="#boss">Левиафан</a></li>
+    <li><a href="#shop">Магазин</a></li>
+    <li><a href="#gear">Снаряжение</a></li>
+    <li><a href="#cta" class="nav-cta">Играть</a></li>
+  </ul>
+  <div class="burger" id="burger"><span></span><span></span><span></span></div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge"><span class="dot"></span>Глубинный Skyblock</div>
+  <h1>Там, где <span class="grad">свет не достаёт</span> до дна</h1>
+  <p class="sub">Ни одного острова. Гарпун вместо удочки, тварь размером с дом и левиафан в бездне.</p>
+  <div class="hero-actions">
+    <a href="#dive" class="btn btn-primary">НАЧАТЬ ПОГРУЖЕНИЕ <span>→</span></a>
+    <a href="#hunt" class="btn btn-ghost">На охоту</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-value" data-count="42">0</span><span class="stat-label">сейчас в бездне</span></div>
+    <div class="stat"><span class="stat-value" data-count="7">0</span><span class="stat-label">тиров гарпунов</span></div>
+    <div class="stat"><span class="stat-value" data-count="318">0</span><span class="stat-label">заданий</span></div>
+  </div>
+  <div class="depth-meter"><span class="depth-arrow">▼</span>0 м · уровень тьмы</div>
+</header>
+
+<!-- ПОГРУЖЕНИЕ -->
+<div class="dive-section" id="dive">
+  <div class="section-header reveal">
+    <div class="section-number">01 · Погружение · 0–100 м</div>
+    <h2>Спустись в бездну</h2>
+    <p>Двигай ползунок, чтобы погружаться. Чем глубже — тем темнее, опаснее и ценнее твари. Следи за давлением: без снаряжения на глубине ты быстро теряешь воздух.</p>
+  </div>
+  <div class="dive-controls reveal">
+    <div class="dive-depth" id="diveDepthDisplay">0 м</div>
+    <button class="btn btn-ghost btn-small" id="diveDown">Погрузиться +10 м</button>
+    <button class="btn btn-ghost btn-small" id="diveUp">Всплыть −10 м</button>
+    <button class="btn btn-primary btn-small" id="diveQuick">К глубине</button>
+  </div>
+  <div class="dive-viewport reveal" id="diveViewport">
+    <canvas class="dive-canvas" id="diveCanvas"></canvas>
+    <div class="dive-hud">
+      <div class="dive-chip">Глубина <b id="diveChipDepth">0 м</b></div>
+      <div class="dive-chip">Давление <b id="diveChipPressure">1.0 атм</b></div>
+      <div class="dive-chip red" id="diveChipWarning" style="opacity:0">⚠ ОПАСНО</div>
+    </div>
+    <div class="dive-zone-label" id="diveZoneLabel">Поверхность</div>
+    <div class="dive-warning" id="diveWarning">⚠ КИСЛОРОД ЗАКАНЧИВАЕТСЯ</div>
+    <div class="dive-slider"><input type="range" id="diveSlider" min="0" max="100" value="0" step="1"></div>
+  </div>
+</div>
+
+<!-- СУЩЕСТВА -->
+<section id="creatures">
+  <div class="section-header reveal">
+    <div class="section-number">02 · Существа · 20–100 м</div>
+    <h2>Кто живёт на глубине</h2>
+    <p>У каждой твари свой вес, размер и цена. Нажми «Поймать» — если хватит гарпуна. После поимки тварь попадёт в твой инвентарь.</p>
+  </div>
+  <div class="creatures-grid reveal-stagger" id="creaturesGrid"></div>
+</section>
+
+<!-- ОХОТА -->
+<section id="hunt">
+  <div class="section-header reveal">
+    <div class="section-number">03 · Охота · 50 м</div>
+    <h2>Выстрел, подтяжка, улов</h2>
+    <p>Подводную тварь не ловят удочкой. Её бьют гарпуном и подтягивают на леске. Кликай по целям — каждая поимка увеличивает комбо, а 3+ комбо даёт ×2 монеты.</p>
+  </div>
+  <div class="hunt-zone reveal" id="huntZone">
+    <canvas class="hunt-canvas" id="huntCanvas"></canvas>
+    <div class="hunt-hud">
+      <div class="hud-chip">Улов<b id="catchCount">0</b></div>
+      <div class="hud-chip gold">Монеты<b id="coinCount">0</b></div>
+      <div class="hud-chip green">Комбо<b id="comboCount">×0</b></div>
+    </div>
+    <div class="hunt-overlay" id="huntOverlay">
+      <div class="hunt-title">КЛИКНИ ПО ТВАРИ</div>
+      <div class="hunt-hint">3+ комбо = ×2 монеты</div>
+    </div>
+    <div class="hunt-timer-bar" id="huntTimerBar" style="width:100%"></div>
+  </div>
+</section>
+
+<!-- БОСС -->
+<section id="boss">
+  <div class="section-header reveal">
+    <div class="section-number">04 · Глубинная зона · 100 м</div>
+    <h2>Левиафан</h2>
+    <p>Босс глубинной зоны. Активируй бой и кликай по нему, чтобы наносить урон. Уворачивайся от его атак: он периодически сбрасывает волну — если не успеешь кликнуть по пузырю, потеряешь HP.</p>
+  </div>
+  <div class="boss-section reveal">
+    <div class="boss-hp-bar"><div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div></div>
+    <div class="boss-status" id="bossStatus">ГОТОВ К БОЮ</div>
+    <div class="boss-arena" id="bossArena">
+      <canvas class="boss-canvas" id="bossCanvas"></canvas>
+    </div>
+    <div class="boss-hud">
+      <div class="hud-chip">HP босса<b id="bossHp">1000</b></div>
+      <div class="hud-chip red">Твой HP<b id="playerHp">100</b></div>
+      <div class="hud-chip gold">Награда<b id="bossReward">5000</b></div>
+    </div>
+    <div class="boss-controls">
+      <button class="btn btn-primary btn-small" id="bossStart">НАЧАТЬ БОЙ</button>
+      <button class="btn btn-ghost btn-small" id="bossReset">СБРОСИТЬ</button>
+    </div>
+  </div>
+</section>
+
+<!-- МАГАЗИН -->
+<section id="shop">
+  <div class="section-header reveal">
+    <div class="section-number">05 · Тёмный скупщик</div>
+    <h2>Магазин</h2>
+    <p>Трать монеты на улучшения. Каждый предмет даёт постоянный бонус: больше монет за улов, больше HP, быстрее комбо.</p>
+  </div>
+  <div class="shop-grid reveal-stagger" id="shopGrid"></div>
+</section>
+
+<!-- СНАРЯЖЕНИЕ -->
+<section id="gear">
+  <div class="section-header reveal">
+    <div class="section-number">06 · Снаряжение</div>
+    <h2>Маска, Mk1 и Mk2</h2>
+    <p>Вода давит тем сильнее, чем глубже. Скафандр держит давление и даёт воздух в шлеме. Выбери активное снаряжение — оно определит, на какую глубину ты можешь погружаться без штрафа.</p>
+  </div>
+  <div class="gear-grid reveal-stagger" id="gearGrid"></div>
+</section>
+
+<!-- ДОСТИЖЕНИЯ -->
+<section id="achievements">
+  <div class="section-header reveal">
+    <div class="section-number">07 · Прогресс</div>
+    <h2>Достижения</h2>
+    <p>Открывай достижения, выполняя действия. Каждое даёт бонусные монеты и XP.</p>
+  </div>
+  <div class="achievements-grid reveal-stagger" id="achievementsGrid"></div>
+</section>
+
+<!-- АУКЦИОН -->
+<section id="auction">
+  <div class="section-header reveal">
+    <div class="section-number">08 · Аукцион</div>
+    <h2>Продай улов</h2>
+    <p>Твари, которых ты поймал, лежат в инвентаре. Продай их на аукционе — цена зависит от редкости и глубины, на которой они обитают.</p>
+  </div>
+  <div class="reveal">
+    <table class="auction-table">
+      <thead><tr><th>Тварь</th><th>Редкость</th><th>Глубина</th><th>Цена</th><th></th></tr></thead>
+      <tbody id="auctionBody"><tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:2rem">Инвентарь пуст. Поймай кого-нибудь!</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="cta reveal" id="cta">
+  <h2>Погружайся в бездну</h2>
+  <p>Создаёшь профиль, ставишь лаунчер и сразу попадаешь на свой плот. Первые задания проведут по основам.</p>
+  <a href="#" class="btn btn-primary">НАЧАТЬ ИГРУ <span>→</span></a>
+</div>
+
+<footer>
+  <div class="footer-links"><a href="#">Discord</a><a href="#">Telegram</a><a href="#">Документация</a><a href="#">Правила</a></div>
+  <div>Endem — Глубинный Skyblock · © 2025</div>
+</footer>
+
+<!-- МОДАЛКА -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal modal-relative">
+    <button class="modal-close" id="modalClose">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════ СОСТОЯНИЕ ИГРЫ ═══════════════════ */
+const G = {
+  coins: 0, catches: 0, xp: 0, level: 1, xpNeeded: 100,
+  combo: 0, maxCombo: 0, inventory: [],
+  achievements: {}, gear: 'mask', diveDepth: 0, diveOxygen: 100,
+  upgrades: { coinMult: 1, hpBonus: 0, comboTime: 2500 },
+  bossKills: 0, shopBought: {},
+};
+
+const ACHIEVEMENTS = [
+  { id: 'first_catch', name: 'Первый улов', desc: 'Поймай первую тварь', icon: '🎣', reward: 100 },
+  { id: 'combo_10', name: 'Комбо-мастер', desc: 'Достигни комбо ×10', icon: '🔥', reward: 500 },
+  { id: 'rich', name: 'Богач', desc: 'Накопи 10 000 монет', icon: '💰', reward: 1000 },
+  { id: 'boss_first', name: 'Убийца левиафана', desc: 'Победи левиафана', icon: '👁️', reward: 2000 },
+  { id: 'deep_diver', name: 'Глубоководный', desc: 'Погрузись на 100 м', icon: '🌊', reward: 800 },
+  { id: 'collector', name: 'Коллекционер', desc: 'Поймай 20 тварей', icon: '📦', reward: 600 },
+  { id: 'level_5', name: 'Опытный', desc: 'Достигни 5 уровня', icon: '⭐', reward: 1500 },
+];
+
+const SHOP_ITEMS = [
+  { id: 'coin_x2', name: 'Золотая приманка', desc: '×2 монеты за улов', icon: '🪙', price: 2000, effect: () => { G.upgrades.coinMult = 2; } },
+  { id: 'hp_plus', name: 'Укреплённый скафандр', desc: '+50 HP в бою с боссом', icon: '🛡️', price: 3000, effect: () => { G.upgrades.hpBonus += 50; } },
+  { id: 'combo_long', name: 'Терпеливый рыболов', desc: 'Комбо держится дольше', icon: '⏱️', price: 1500, effect: () => { G.upgrades.comboTime = 5000; } },
+  { id: 'xp_boost', name: 'Свиток опыта', desc: '+50% XP', icon: '📜', price: 2500, effect: () => { G.upgrades.xpMult = 1.5; } },
+];
+
+const GEAR_ITEMS = [
+  { id: 'mask', name: 'Маска', icon: '🪖', tier: 'T1', maxDepth: 20, desc: 'Базовое снаряжение. Держит давление до 20 м.' },
+  { id: 'harpoon1', name: 'Гарпун Mk1', icon: '🔱', tier: 'T2', maxDepth: 50, desc: 'Первый рабочий гарпун. До 50 м.' },
+  { id: 'harpoon2', name: 'Гарпун Mk2', icon: '⚙️', tier: 'T3', maxDepth: 80, desc: 'Усиленная версия. До 80 м.' },
+  { id: 'abyssal', name: 'Абиссальный гарпун', icon: '💎', tier: 'T4', maxDepth: 100, desc: 'Топовый гарпун. До 100 м.' },
+];
+
+const CREATURES = [
+  { id: 'cerberai', name: 'Церберай', glyph: '🐙', rarity: 'legendary', size: '≈ 2 м', weight: '≈ 4 кг', price: 2600, depth: 20, minGear: 0 },
+  { id: 'boreal', name: 'Бореаль', glyph: '🦑', rarity: 'legendary', size: '≈ 30 см', weight: '≈ 1 кг', price: 2700, depth: 20, minGear: 0 },
+  { id: 'moss_pike', name: 'Мшистая щука', glyph: '🐊', rarity: 'epic', size: '≈ 75 см', weight: '≈ 5 кг', price: 850, depth: 20, minGear: 0 },
+  { id: 'voidbite', name: 'Пустотыкус', glyph: '🦈', rarity: 'epic', size: '≈ 50 см', weight: '≈ 2 кг', price: 793, depth: 20, minGear: 1 },
+  { id: 'twilight_koi', name: 'Сумеречный Кои', glyph: '🐠', rarity: 'epic', size: '≈ 60 см', weight: '≈ 3,5 кг', price: 535, depth: 20, minGear: 1 },
+  { id: 'karrish', name: 'Карриш', glyph: '🐟', rarity: 'rare', size: '≈ 6,2 м', weight: '≈ 700 кг', price: 260, depth: 20, minGear: 1 },
+  { id: 'sun_eater', name: 'Солнцеед', glyph: '🐡', rarity: 'rare', size: '≈ 1 м', weight: '≈ 3 кг', price: 240, depth: 20, minGear: 1 },
+  { id: 'storm_perch', name: 'Молниевый Окунь', glyph: '🦞', rarity: 'rare', size: '≈ 40 см', weight: '≈ 1,3 кг', price: 210, depth: 20, minGear: 0 },
+];
+const RARITY_LABEL = { legendary: 'Легенда', epic: 'Эпик', rare: 'Редкий', common: 'Обычный' };
+const DIVE_ZONES = [
+  { min: 0, max: 20, name: 'Поверхность' },
+  { min: 20, max: 50, name: 'Прибрежная зона' },
+  { min: 50, max: 80, name: 'Рифовая зона' },
+  { min: 80, max: 100, name: 'Глубинная зона' },
+];
+
+/* ═══════════════════ КУРСОР ═══════════════════ */
+const cursorDot=document.getElementById('cursorDot'),cursorRing=document.getElementById('cursorRing');
+let mouseX=innerWidth/2,mouseY=innerHeight/2,ringX=mouseX,ringY=mouseY;
+addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;cursorDot.style.transform=`translate(${mouseX-3}px,${mouseY-3}px)`});
+(function animateCursor(){ringX+=(mouseX-ringX)*.18;ringY+=(mouseY-ringY)*.18;cursorRing.style.transform=`translate(${ringX-19}px,${ringY-19}px)`;requestAnimationFrame(animateCursor)})();
+function bindCursorHover(){document.querySelectorAll('a,button,.creature-card,.gear-card,.shop-item,.btn,.ach-card,.hud-box,input').forEach(el=>{if(el._cursorBound)return;el._cursorBound=true;el.addEventListener('mouseenter',()=>cursorRing.classList.add('hover'));el.addEventListener('mouseleave',()=>cursorRing.classList.remove('hover'))})}
+
+/* ═══════════════════ ФОНОВЫЙ КАНВАС ═══════════════════ */
+const scene=document.getElementById('scene'),sctx=scene.getContext('2d');
+let W,H,particles=[],bubbles=[];
+function resizeScene(){W=scene.width=innerWidth*devicePixelRatio;H=scene.height=innerHeight*devicePixelRatio;scene.style.width=innerWidth+'px';scene.style.height=innerHeight+'px';sctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+resizeScene();addEventListener('resize',resizeScene);
+for(let i=0;i<70;i++)particles.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.6+.4,vx:(Math.random()-.5)*.15,vy:-Math.random()*.35-.1,a:Math.random()*.5+.15,hue:Math.random()>.7?280:190});
+for(let i=0;i<18;i++)bubbles.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.5+.8,vy:-Math.random()*.5-.2,a:Math.random()*.25+.08});
+(function drawScene(){
+  sctx.clearRect(0,0,innerWidth,innerHeight);
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=innerHeight+10;p.x=Math.random()*innerWidth}if(p.x<-10)p.x=innerWidth+10;if(p.x>innerWidth+10)p.x=-10;sctx.beginPath();sctx.arc(p.x,p.y,p.r,0,Math.PI*2);sctx.fillStyle=`hsla(${p.hue},90%,65%,${p.a})`;sctx.shadowBlur=12;sctx.shadowColor=`hsla(${p.hue},90%,65%,${p.a})`;sctx.fill()});
+  sctx.shadowBlur=8;
+  bubbles.forEach(b=>{b.y+=b.vy;if(b.y<-20){b.y=innerHeight+20;b.x=Math.random()*innerWidth}sctx.beginPath();sctx.arc(b.x,b.y,b.r,0,Math.PI*2);sctx.strokeStyle=`rgba(34,211,238,${b.a})`;sctx.lineWidth=1;sctx.stroke()});
+  sctx.shadowBlur=0;requestAnimationFrame(drawScene);
+})();
+
+/* ═══════════════════ ЗВУК ═══════════════════ */
+let audioCtx;
+function initAudio(){if(!audioCtx)try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function playBlip(freq=880,dur=.08,type='sine',vol=.06){
+  try{initAudio();if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}
+}
+function playChord(freqs=[440,550,660],dur=.3){freqs.forEach((f,i)=>setTimeout(()=>playBlip(f,dur,'sine',.05),i*40))}
+
+/* ═══════════════════ УВЕДОМЛЕНИЯ ═══════════════════ */
+const notifContainer=document.getElementById('notifications');
+function notify(title,text,type=''){
+  const el=document.createElement('div');
+  el.className='notif '+(type||'');
+  el.innerHTML=`<b>${title}</b>${text}`;
+  notifContainer.appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .4s,transform .4s';el.style.opacity='0';el.style.transform='translateX(120%)';setTimeout(()=>el.remove(),400)},3200);
+}
+
+/* ═══════════════════ HUD ИГРОКА ═══════════════════ */
+const hudLevel=document.getElementById('hudLevel'),hudCoins=document.getElementById('hudCoins'),
+      hudCatches=document.getElementById('hudCatches'),hudXpFill=document.getElementById('hudXpFill'),
+      hudXpText=document.getElementById('hudXpText');
+function updateHUD(){
+  hudLevel.textContent=G.level;
+  hudCoins.textContent=G.coins.toLocaleString('ru-RU');
+  hudCatches.textContent=G.catches;
+  const pct=Math.min(100,(G.xp/G.xpNeeded)*100);
+  hudXpFill.style.width=pct+'%';
+  hudXpText.textContent=`${G.xp}/${G.xpNeeded}`;
+}
+function addXP(amount){
+  const mult=G.upgrades.xpMult||1;
+  const gained=Math.round(amount*mult);
+  G.xp+=gained;
+  while(G.xp>=G.xpNeeded){
+    G.xp-=G.xpNeeded;G.level++;G.xpNeeded=Math.round(G.xpNeeded*1.35);
+    notify('Уровень повышен!',`Ты достиг уровня ${G.level}`,'purple');
+    playChord([520,660,780],.25);
+    if(G.level>=5)unlockAchievement('level_5');
+  }
+  updateHUD();
+}
+function addCoins(amount){
+  const mult=G.upgrades.coinMult||1;
+  G.coins+=Math.round(amount*mult);
+  updateHUD();
+  if(G.coins>=10000)unlockAchievement('rich');
+}
+
+/* ═══════════════════ ДОСТИЖЕНИЯ ═══════════════════ */
+const achGrid=document.getElementById('achievementsGrid');
+function renderAchievements(){
+  achGrid.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const el=document.createElement('div');
+    el.className='ach-card'+(G.achievements[a.id]?' unlocked':'');
+    el.innerHTML=`<span class="ach-icon">${a.icon}</span><h4>${a.name}</h4><p>${a.desc}</p>`;
+    el.addEventListener('click',()=>{
+      if(G.achievements[a.id]){openModal(`<h3>${a.icon} ${a.name}</h3><p style="color:var(--text-2);margin-bottom:1rem">${a.desc}</p><p style="color:var(--gold);font-family:Unbounded,sans-serif;font-weight:700">Награда получена: ${a.reward} монет</p>`)}
+      else{openModal(`<h3>${a.icon} ${a.name}</h3><p style="color:var(--text-2);margin-bottom:1rem">${a.desc}</p><p style="color:var(--text-3)">Ещё не разблокировано</p>`)}
+    });
+    achGrid.appendChild(el);
+  });
+  bindCursorHover();
+}
+function unlockAchievement(id){
+  if(G.achievements[id])return;
+  const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;
+  G.achievements[id]=true;
+  addCoins(a.reward);
+  notify('Достижение!',`${a.icon} ${a.name} · +${a.reward} монет`,'gold');
+  playChord([660,880,1100],.3);
+  renderAchievements();
+}
+
+/* ═══════════════════ ПОГРУЖЕНИЕ ═══════════════════ */
+const diveSlider=document.getElementById('diveSlider'),diveDepthDisplay=document.getElementById('diveDepthDisplay'),
+      diveChipDepth=document.getElementById('diveChipDepth'),diveChipPressure=document.getElementById('diveChipPressure'),
+      diveChipWarning=document.getElementById('diveChipWarning'),diveZoneLabel=document.getElementById('diveZoneLabel'),
+      diveWarning=document.getElementById('diveWarning'),diveViewport=document.getElementById('diveViewport'),
+      diveCanvas=document.getElementById('diveCanvas'),dctx=diveCanvas.getContext('2d');
+let diveFish=[];
+function resizeDive(){
+  const r=diveViewport.getBoundingClientRect();
+  diveCanvas.width=r.width*devicePixelRatio;diveCanvas.height=r.height*devicePixelRatio;
+  diveCanvas.style.width=r.width+'px';diveCanvas.style.height=r.height+'px';
+  dctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+resizeDive();addEventListener('resize',resizeDive);
+
+function getZoneByDepth(d){
+  return DIVE_ZONES.find(z=>d>=z.min&&d<z.max)||DIVE_ZONES[DIVE_ZONES.length-1];
+}
+function getGear(){return GEAR_ITEMS.find(g=>g.id===G.gear)}
+function getMaxDepth(){return getGear().maxDepth}
+
+function spawnDiveFish(){
+  const zone=getZoneByDepth(G.diveDepth);
+  const pool=CREATURES.filter(c=>c.depth<=G.diveDepth+30);
+  const c=pool[Math.floor(Math.random()*pool.length)]||CREATURES[0];
+  const r=diveViewport.getBoundingClientRect();
+  diveFish.push({x:Math.random()*r.width,y:Math.random()*r.height,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.3,glyph:c.glyph,size:.8+Math.random()*.6,alpha:1,zone:zone.name});
+}
+
+function drawDive(){
+  dctx.clearRect(0,0,diveViewport.clientWidth,diveViewport.clientHeight);
+  const depth=G.diveDepth;
+  const darkness=Math.min(1,depth/100);
+  // Плавающие рыбы
+  if(diveFish.length<4)spawnDiveFish();
+  diveFish.forEach((f,i)=>{
+    f.x+=f.vx;f.y+=f.vy;
+    const rw=diveViewport.clientWidth,rh=diveViewport.clientHeight;
+    if(f.x<30||f.x>rw-30)f.vx*=-1;
+    if(f.y<30||f.y>rh-30)f.vy*=-1;
+    dctx.save();
+    dctx.globalAlpha=Math.max(.15,1-darkness*.7);
+    dctx.translate(f.x,f.y);
+    dctx.font=`${Math.round(42*f.size)}px serif`;
+    dctx.textAlign='center';dctx.textBaseline='middle';
+    dctx.shadowBlur=20;dctx.shadowColor=`rgba(34,211,238,${.5*(1-darkness*.5)})`;
+    dctx.fillText(f.glyph,0,0);
+    dctx.restore();
+  });
+  diveFish=diveFish.filter(f=>f.alpha>0);
+  requestAnimationFrame(drawDive);
+}
+drawDive();
+
+function updateDiveVisuals(){
+  const d=G.diveDepth;
+  const zone=getZoneByDepth(d);
+  const maxGearDepth=getMaxDepth();
+  const overDepth=d>maxGearDepth;
+  const pressure=(1+d/10).toFixed(1);
+  diveDepthDisplay.textContent=d+' м';
+  diveChipDepth.textContent=d+' м';
+  diveChipPressure.textContent=pressure+' атм';
+  diveViewport.classList.toggle('deep',d>30);
+  diveViewport.classList.toggle('verydeep',d>65);
+  diveDepthDisplay.classList.toggle('over',overDepth);
+  diveChipWarning.style.opacity=overDepth?'1':'0';
+  diveWarning.classList.toggle('show',overDepth);
+  // Zone label
+  diveZoneLabel.textContent=zone.name;
+  diveZoneLabel.classList.add('show');
+  clearTimeout(diveZoneLabel._t);
+  diveZoneLabel._t=setTimeout(()=>diveZoneLabel.classList.remove('show'),1500);
+  if(d>=100)unlockAchievement('deep_diver');
+  // Oxygen
+  if(overDepth){
+    G.diveOxygen=Math.max(0,G.diveOxygen-1.5);
+    if(G.diveOxygen<=0){notify('Кислород!','Ты теряешь сознание. Возвращайся наверх.','red');G.diveOxygen=30;}
+  }else{
+    G.diveOxygen=Math.min(100,G.diveOxygen+.5);
+  }
+}
+diveSlider.addEventListener('input',e=>{G.diveDepth=+e.target.value;updateDiveVisuals();playBlip(400+G.diveDepth*8,.03,'sine',.03)});
+document.getElementById('diveDown').addEventListener('click',()=>{diveSlider.value=Math.min(100,+diveSlider.value+10);diveSlider.dispatchEvent(new Event('input'))});
+document.getElementById('diveUp').addEventListener('click',()=>{diveSlider.value=Math.max(0,+diveSlider.value-10);diveSlider.dispatchEvent(new Event('input'))});
+document.getElementById('diveQuick').addEventListener('click',()=>{diveSlider.value=Math.min(100,getMaxDepth());diveSlider.dispatchEvent(new Event('input'))});
+
+/* ═══════════════════ СУЩЕСТВА ═══════════════════ */
+const grid=document.getElementById('creaturesGrid');
+function renderCreatures(){
+  grid.innerHTML='';
+  const maxDepth=getMaxDepth();
+  CREATURES.forEach((c,i)=>{
+    const canCatch=c.depth<=maxDepth;
+    const el=document.createElement('div');
+    el.className='creature-card';
+    el.style.transitionDelay=(i*50)+'ms';
+    el.innerHTML=`
+      <span class="glyph">${c.glyph}</span>
+      <span class="creature-rarity rarity-${c.rarity}">${RARITY_LABEL[c.rarity]}</span>
+      <h3>${c.name}</h3>
+      <div class="creature-stats">
+        <div class="row"><em>Размер</em><b>${c.size}</b></div>
+        <div class="row"><em>Вес</em><b>${c.weight}</b></div>
+        <div class="row"><em>Глубина</em><b>${c.depth} м</b></div>
+        <div class="row"><em>Цена</em><b class="price-tag">${c.price.toLocaleString('ru-RU')}</b></div>
+      </div>
+      <button class="catch-btn" ${canCatch?'':'disabled'}>${canCatch?'ПОЙМАТЬ':'НУЖЕН ГАРПУН ПОГЛУБЖЕ'}</button>
+    `;
+    el.addEventListener('mousemove',e=>{
+      const r=el.getBoundingClientRect();
+      const mx=((e.clientX-r.left)/r.width)*100,my=((e.clientY-r.top)/r.height)*100;
+      el.style.setProperty('--mx',mx+'%');el.style.setProperty('--my',my+'%');
+      const rx=((e.clientY-r.top)/r.height-.5)*-8,ry=((e.clientX-r.left)/r.width-.5)*8;
+      el.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-6px)`;
+    });
+    el.addEventListener('mouseleave',()=>el.style.transform='');
+    const btn=el.querySelector('.catch-btn');
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(!canCatch)return;
+      catchCreature(c);
+      btn.textContent='ПОЙМАНА ✓';
+      btn.disabled=true;
+    });
+    grid.appendChild(el);
+  });
+  bindCursorHover();
+}
+
+function catchCreature(c){
+  G.catches++;
+  G.inventory.push({...c,caughtAt:Date.now()});
+  addCoins(c.price);
+  addXP(15);
+  if(c.rarity==='legendary')playChord([660,880,1320],.35);
+  else if(c.rarity==='epic')playChord([550,770],.25);
+  else playBlip(700,.1,'triangle',.05);
+  notify('Пойман '+c.name,c.glyph+' +'+c.price+' монет','gold');
+  if(G.catches===1)unlockAchievement('first_catch');
+  if(G.catches>=20)unlockAchievement('collector');
+  updateAuction();
+}
+
+/* ═══════════════════ ИНТЕРАКТИВНАЯ ОХОТА ═══════════════════ */
+const huntCanvas=document.getElementById('huntCanvas'),hctx=huntCanvas.getContext('2d');
+const huntZone=document.getElementById('huntZone');
+const catchCountEl=document.getElementById('catchCount'),coinCountEl=document.getElementById('coinCount'),comboCountEl=document.getElementById('comboCount');
+const huntTimerBar=document.getElementById('huntTimerBar');
+let HW,HH,huntFish=[],huntCombo=0,huntComboTimer=null,huntTimeLeft=100,huntActive=true;
+
+function resizeHunt(){
+  const r=huntZone.getBoundingClientRect();
+  HW=huntCanvas.width=r.width*devicePixelRatio;HH=huntCanvas.height=r.height*devicePixelRatio;
+  huntCanvas.style.width=r.width+'px';huntCanvas.style.height=r.height+'px';
+  hctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+resizeHunt();addEventListener('resize',resizeHunt);
+
+const HUNT_TYPES=[
+  {glyph:'🦑',name:'Церберай',price:2600,size:1.2},
+  {glyph:'🐙',name:'Бореаль',price:2700,size:1.1},
+  {glyph:'🦈',name:'Карриш',price:260,size:1.4},
+  {glyph:'🐡',name:'Солнцеед',price:240,size:.9},
+  {glyph:'🦞',name:'Молниевый Окунь',price:210,size:.85},
+  {glyph:'🐠',name:'Сумеречный Кои',price:535,size:1},
+  {glyph:'🐟',name:'Мшистая щука',price:850,size:1},
+];
+
+function spawnHuntFish(){
+  const c=HUNT_TYPES[Math.floor(Math.random()*HUNT_TYPES.length)];
+  const r=huntZone.getBoundingClientRect();
+  huntFish.push({x:Math.random()*r.width*.8+r.width*.1,y:Math.random()*r.height*.6+r.height*.2,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.4,glyph:c.glyph,name:c.name,price:c.price,size:c.size,a:1,caught:false,scale:1});
+}
+for(let i=0;i<6;i++)spawnHuntFish();
+
+function drawHunt(){
+  hctx.clearRect(0,0,HW,HH);
+  const r=huntZone.getBoundingClientRect();
+  hctx.strokeStyle='rgba(34,211,238,.04)';hctx.lineWidth=1;
+  for(let x=0;x<r.width;x+=60){hctx.beginPath();hctx.moveTo(x,0);hctx.lineTo(x,r.height);hctx.stroke()}
+  for(let y=0;y<r.height;y+=60){hctx.beginPath();hctx.moveTo(0,y);hctx.lineTo(r.width,y);hctx.stroke()}
+  huntFish.forEach(f=>{
+    f.x+=f.vx;f.y+=f.vy;
+    if(f.x<40||f.x>r.width-40)f.vx*=-1;
+    if(f.y<40||f.y>r.height-40)f.vy*=-1;
+    if(f.caught){f.a-=.06;f.scale+=.1}
+    hctx.save();hctx.globalAlpha=Math.max(0,f.a);
+    hctx.translate(f.x,f.y);hctx.scale(f.scale,f.scale);
+    hctx.font=`${Math.round(38*f.size)}px serif`;
+    hctx.textAlign='center';hctx.textBaseline='middle';
+    hctx.shadowBlur=22;hctx.shadowColor='rgba(34,211,238,.6)';
+    hctx.fillText(f.glyph,0,0);
+    hctx.shadowBlur=0;hctx.font='600 10px Manrope, sans-serif';hctx.fillStyle='rgba(230,237,247,.7)';
+    hctx.fillText(f.name,0,Math.round(34*f.size));
+    hctx.restore();
+  });
+  huntFish=huntFish.filter(f=>f.a>0);
+  while(huntFish.filter(f=>!f.caught).length<6)spawnHuntFish();
+  requestAnimationFrame(drawHunt);
+}
+drawHunt();
+
+function showCombo(x,y,text,color='#22d3ee'){
+  const el=document.createElement('div');
+  el.className='combo-pop';el.textContent=text;
+  el.style.left=x+'px';el.style.top=y+'px';el.style.color=color;
+  el.style.textShadow=`0 0 20px ${color}`;
+  huntZone.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+huntZone.addEventListener('click',e=>{
+  if(!huntActive)return;
+  const r=huntZone.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  let hit=false;
+  for(const f of huntFish){
+    if(f.caught)continue;
+    const dx=mx-f.x,dy=my-f.y;
+    if(Math.hypot(dx,dy)<45*f.size){
+      f.caught=true;
+      G.catches++;
+      huntCombo++;
+      if(huntCombo>G.maxCombo)G.maxCombo=huntCombo;
+      const mult=huntCombo>=3?2:1;
+      addCoins(f.price*mult);
+      addXP(8);
+      catchCountEl.textContent=G.catches;
+      coinCountEl.textContent=G.coins.toLocaleString('ru-RU');
+      comboCountEl.textContent='×'+huntCombo;
+      showCombo(f.x,f.y,`+${f.price*mult}${mult>1?' 🔥':''}`,huntCombo>=5?'#fbbf24':'#22d3ee');
+      if(huntCombo>=3&&huntCombo<5)showCombo(f.x,f.y-30,`×${huntCombo} КОМБО`,'#a855f7');
+      if(huntCombo>=5)showCombo(f.x,f.y-30,`🔥 ×${huntCombo} МЕГА`,'#fbbf24');
+      if(huntCombo>=10)unlockAchievement('combo_10');
+      const rip=document.createElement('div');
+      rip.style.cssText=`position:absolute;left:${f.x-20}px;top:${f.y-20}px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(34,211,238,.7);pointer-events:none;animation:ripple .7s ease-out forwards`;
+      huntZone.appendChild(rip);setTimeout(()=>rip.remove(),700);
+      hit=true;
+      clearTimeout(huntComboTimer);
+      huntComboTimer=setTimeout(()=>{huntCombo=0;comboCountEl.textContent='×0'},G.upgrades.comboTime||2500);
+      if(G.catches===1)unlockAchievement('first_catch');
+      if(G.catches>=20)unlockAchievement('collector');
+      break;
+    }
+  }
+  if(!hit){huntCombo=0;comboCountEl.textContent='×0';showCombo(mx,my,'МИМО','#5b6b85')}
+  if(G.catches>=1)document.getElementById('huntOverlay').style.opacity='0';
+});
+
+// Таймер охоты
+setInterval(()=>{
+  if(!huntActive)return;
+  huntTimeLeft-=0.1;
+  if(huntTimeLeft<=0){
+    huntTimeLeft=100;
+    notify('Охота!','Новая стая рыб появилась в зоне.','purple');
+    for(let i=0;i<4;i++)spawnHuntFish();
+  }
+  huntTimerBar.style.width=huntTimeLeft+'%';
+},100);
+
+const rippleStyle=document.createElement('style');
+rippleStyle.textContent='@keyframes ripple{0%{transform:scale(.4);opacity:.9}100%{transform:scale(4);opacity:0}}';
+document.head.appendChild(rippleStyle);
+
+/* ═══════════════════ БОСС «ЛЕВИАФАН» ═══════════════════ */
+const bossCanvas=document.getElementById('bossCanvas'),bctx=bossCanvas.getContext('2d');
+const bossArena=document.getElementById('bossArena');
+const bossHpFill=document.getElementById('bossHpFill'),bossHpEl=document.getElementById('bossHp'),
+      playerHpEl=document.getElementById('playerHp'),bossRewardEl=document.getElementById('bossReward'),
+      bossStatusEl=document.getElementById('bossStatus');
+let bossState={active:false,hp:1000,maxHp:1000,playerHp:100,playerMaxHp:100,
+  x:0,y:0,vx:1,vy:.8,size:70,attackTimer:0,attackPhase:0,bubbles:[],floatingTexts:[]};
+const bossReward=5000;
+
+function resizeBoss(){
+  const r=bossArena.getBoundingClientRect();
+  bossCanvas.width=r.width*devicePixelRatio;bossCanvas.height=r.height*devicePixelRatio;
+  bossCanvas.style.width=r.width+'px';bossCanvas.style.height=r.height+'px';
+  bctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  if(!bossState.x){bossState.x=r.width/2;bossState.y=r.height/2}
+}
+resizeBoss();addEventListener('resize',resizeBoss);
+
+function drawBoss(){
+  bctx.clearRect(0,0,bossArena.clientWidth,bossArena.clientHeight);
+  const rw=bossArena.clientWidth,rh=bossArena.clientHeight;
+  if(!bossState.active){bctx.save();bctx.globalAlpha=.3;bctx.font='80px serif';bctx.textAlign='center';bctx.textBaseline='middle';bctx.fillText('👁️',rw/2,rh/2);bctx.restore();return}
+  // Boss movement
+  bossState.x+=bossState.vx;bossState.y+=bossState.vy;
+  if(bossState.x<bossState.size/2||bossState.x>rw-bossState.size/2)bossState.vx*=-1;
+  if(bossState.y<bossState.size/2||bossState.y>rh-bossState.size/2)bossState.vy*=-1;
+  // Draw boss
+  bctx.save();
+  bctx.translate(bossState.x,bossState.y);
+  const pulse=1+Math.sin(Date.now()/300)*.08;
+  bctx.scale(pulse,pulse);
+  bctx.font=`${bossState.size}px serif`;
+  bctx.textAlign='center';bctx.textBaseline='middle';
+  bctx.shadowBlur=40;bctx.shadowColor='rgba(168,85,247,.9)';
+  bctx.fillText('👁️',0,0);
+  bctx.restore();
+  // Bubbles (attacks)
+  bossState.bubbles.forEach(b=>{
+    b.x+=b.vx;b.y+=b.vy;b.life--;
+    bctx.save();
+    bctx.globalAlpha=Math.max(0,b.life/120);
+    bctx.beginPath();bctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    bctx.strokeStyle='rgba(239,68,68,.7)';bctx.lineWidth=2;bctx.stroke();
+    bctx.fillStyle='rgba(239,68,68,.15)';bctx.fill();
+    bctx.restore();
+  });
+  bossState.bubbles=bossState.bubbles.filter(b=>b.life>0);
+  // Floating texts
+  bossState.floatingTexts.forEach(t=>{
+    t.y-=1;t.life--;
+    bctx.save();bctx.globalAlpha=Math.max(0,t.life/60);
+    bctx.font=`700 ${t.size}px Unbounded, sans-serif`;bctx.textAlign='center';
+    bctx.fillStyle=t.color;bctx.shadowBlur=12;bctx.shadowColor=t.color;
+    bctx.fillText(t.text,t.x,t.y);bctx.restore();
+  });
+  bossState.floatingTexts=bossState.floatingTexts.filter(t=>t.life>0);
+  requestAnimationFrame(drawBoss);
+}
+drawBoss();
+
+// Boss attack cycle
+setInterval(()=>{
+  if(!bossState.active)return;
+  bossState.attackTimer++;
+  if(bossState.attackTimer>=20){
+    bossState.attackTimer=0;
+    // Spawn attack bubble
+    const rw=bossArena.clientWidth,rh=bossArena.clientHeight;
+    const angle=Math.random()*Math.PI*2;
+    const speed=1.5;
+    bossState.bubbles.push({
+      x:bossState.x,y:bossState.y,
+      vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      r:14,life:120
+    });
+    playBlip(220,.1,'sawtooth',.04);
+  }
+},100);
+
+function bossTakeDamage(amount){
+  bossState.hp=Math.max(0,bossState.hp-amount);
+  bossHpEl.textContent=bossState.hp;
+  bossHpFill.style.width=(bossState.hp/bossState.maxHp*100)+'%';
+  bossState.floatingTexts.push({x:bossState.x+(Math.random()-.5)*40,y:bossState.y-30,text:'-'+amount,color:'#fbbf24',life:60,size:16});
+  if(bossState.hp<=0)bossVictory();
+}
+
+function bossPlayerDamage(amount){
+  bossState.playerHp=Math.max(0,bossState.playerHp-amount);
+  playerHpEl.textContent=bossState.playerHp;
+  if(bossState.playerHp<=0)bossDefeat();
+}
+
+function bossVictory(){
+  bossState.active=false;
+  bossStatusEl.textContent='⚔ ПОБЕДА!';
+  bossStatusEl.className='boss-status victory';
+  G.bossKills++;
+  addCoins(bossReward);
+  addXP(200);
+  notify('Левиафан повержен!','+'+bossReward+' монет · +200 XP','gold');
+  playChord([523,659,784,1047],.4);
+  unlockAchievement('boss_first');
+}
+
+function bossDefeat(){
+  bossState.active=false;
+  bossStatusEl.textContent='💀 ПОРАЖЕНИЕ';
+  bossStatusEl.className='boss-status defeat';
+  notify('Ты погиб','Возвращайся сильнее.','red');
+  playBlip(150,.5,'sawtooth',.1);
+}
+
+document.getElementById('bossStart').addEventListener('click',()=>{
+  bossState.active=true;
+  bossState.hp=bossState.maxHp=1000;
+  bossState.playerMaxHp=100+G.upgrades.hpBonus;
+  bossState.playerHp=bossState.playerMaxHp;
+  bossState.bubbles=[];bossState.attackTimer=0;
+  bossHpFill.style.width='100%';bossHpEl.textContent='1000';
+  playerHpEl.textContent=bossState.playerHp;
+  bossStatusEl.textContent='⚔ БОЙ ИДЁТ';
+  bossStatusEl.className='boss-status fighting';
+  bossRewardEl.textContent=bossReward;
+  notify('Левиафан!','Кликай по нему, чтобы наносить урон.','purple');
+  playChord([220,330],.4);
+});
+
+document.getElementById('bossReset').addEventListener('click',()=>{
+  bossState.active=false;
+  bossState.hp=bossState.maxHp=1000;
+  bossState.playerHp=bossState.playerMaxHp=100+G.upgrades.hpBonus;
+  bossState.bubbles=[];
+  bossHpFill.style.width='100%';bossHpEl.textContent='1000';
+  playerHpEl.textContent=bossState.playerHp;
+  bossStatusEl.textContent='ГОТОВ К БОЮ';
+  bossStatusEl.className='boss-status';
+});
+
+bossArena.addEventListener('click',e=>{
+  if(!bossState.active)return;
+  const r=bossArena.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  // Check bubbles first
+  for(let i=bossState.bubbles.length-1;i>=0;i--){
+    const b=bossState.bubbles[i];
+    if(Math.hypot(mx-b.x,my-b.y)<b.r+10){
+      bossState.bubbles.splice(i,1);
+      bossState.floatingTexts.push({x:mx,y:my,text:'БЛОК',color:'#22c55e',life:50,size:14});
+      playBlip(880,.06,'sine',.05);
+      return;
+    }
+  }
+  // Check boss
+  const dmg=Math.round(20+Math.random()*30);
+  if(Math.hypot(mx-bossState.x,my-bossState.y)<bossState.size/2){
+    bossTakeDamage(dmg);
+    playBlip(400,.05,'square',.04);
+  }else{
+    bossState.floatingTexts.push({x:mx,y:my,text:'МИМО',color:'#5b6b85',life:40,size:12});
+  }
+});
+
+// Пузыри наносят урон
+setInterval(()=>{
+  if(!bossState.active)return;
+  const rw=bossArena.clientWidth,rh=bossArena.clientHeight;
+  bossState.bubbles.forEach(b=>{
+    // Пузыри, достигшие краёв, «взрываются» и наносят урон
+    if(b.x<0||b.x>rw||b.y<0||b.y>rh){
+      b.life=0;
+      bossPlayerDamage(15);
+      bossState.floatingTexts.push({x:rw/2,y:rh-30,text:'-15 HP',color:'#ef4444',life:50,size:16});
+    }
+  });
+},50);
+
+/* ═══════════════════ МАГАЗИН ═══════════════════ */
+const shopGrid=document.getElementById('shopGrid');
+function renderShop(){
+  shopGrid.innerHTML='';
+  SHOP_ITEMS.forEach(item=>{
+    const owned=G.shopBought[item.id];
+    const el=document.createElement('div');
+    el.className='shop-item'+(owned?' locked':'');
+    el.innerHTML=`
+      <span class="shop-icon">${item.icon}</span>
+      <h4>${item.name}</h4>
+      <p style="font-size:.78rem;color:var(--text-3);margin-top:.3rem">${item.desc}</p>
+      <div class="price">${item.price.toLocaleString('ru-RU')} 🪙</div>
+      <button class="buy-btn" ${owned?'disabled':''}>${owned?'КУПЛЕНО':'КУПИТЬ'}</button>
+    `;
+    const btn=el.querySelector('.buy-btn');
+    btn.addEventListener('click',()=>{
+      if(owned)return;
+      if(G.coins<item.price){notify('Не хватает монет','Нужно ещё '+(item.price-G.coins),'red');playBlip(150,.15,'sawtooth',.05);return}
+      G.coins-=item.price;
+      G.shopBought[item.id]=true;
+      item.effect();
+      updateHUD();
+      notify('Куплено!',item.icon+' '+item.name,'gold');
+      playChord([660,880],.25);
+      renderShop();
+    });
+    shopGrid.appendChild(el);
+  });
+  bindCursorHover();
+}
+
+/* ═══════════════════ СНАРЯЖЕНИЕ ═══════════════════ */
+const gearGrid=document.getElementById('gearGrid');
+function renderGear(){
+  gearGrid.innerHTML='';
+  GEAR_ITEMS.forEach(g=>{
+    const active=G.gear===g.id;
+    const el=document.createElement('div');
+    el.className='gear-card'+(active?' equipped':'');
+    el.innerHTML=`
+      <span class="gear-tier">${g.tier}</span>
+      <span class="gear-icon">${g.icon}</span>
+      <h3>${g.name}</h3>
+      <p>${g.desc}</p>
+      <button class="equip-btn ${active?'equipped':''}">${active?'АКТИВНО':'ЭКИПИРОВАТЬ'}</button>
+    `;
+    el.querySelector('.equip-btn').addEventListener('click',()=>{
+      if(G.gear===g.id)return;
+      G.gear=g.id;
+      notify('Снаряжение сменено',g.icon+' '+g.name,'purple');
+      playBlip(660,.08,'sine',.05);
+      renderGear();
+      renderCreatures();
+      updateDiveVisuals();
+    });
+    gearGrid.appendChild(el);
+  });
+  bindCursorHover();
+}
+
+/* ═══════════════════ АУКЦИОН ═══════════════════ */
+const auctionBody=document.getElementById('auctionBody');
+function updateAuction(){
+  if(G.inventory.length===0){auctionBody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:2rem">Инвентарь пуст. Поймай кого-нибудь!</td></tr>';return}
+  auctionBody.innerHTML='';
+  G.inventory.forEach((item,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><span style="font-size:1.4rem;margin-right:.5rem">${item.glyph}</span>${item.name}</td>
+      <td><span class="creature-rarity rarity-${item.rarity}" style="margin:0;padding:.15rem .5rem;font-size:.6rem">${RARITY_LABEL[item.rarity]}</span></td>
+      <td>${item.depth} м</td>
+      <td class="price">${item.price.toLocaleString('ru-RU')}</td>
+      <td><button class="sell-btn">ПРОДАТЬ</button></td>
+    `;
+    tr.querySelector('.sell-btn').addEventListener('click',()=>{
+      const sold=G.inventory.splice(i,1)[0];
+      addCoins(sold.price);
+      notify('Продано',sold.name+' · +'+sold.price+' монет','gold');
+      playBlip(880,.08,'sine',.05);
+      updateAuction();
+    });
+    auctionBody.appendChild(tr);
+  });
+  bindCursorHover();
+}
+
+/* ═══════════════════ МОДАЛКА ═══════════════════ */
+const modalBackdrop=document.getElementById('modalBackdrop'),modalContent=document.getElementById('modalContent');
+function openModal(html){modalContent.innerHTML=html;modalBackdrop.classList.add('open')}
+document.getElementById('modalClose').addEventListener('click',()=>modalBackdrop.classList.remove('open'));
+modalBackdrop.addEventListener('click',e=>{if(e.target===modalBackdrop)modalBackdrop.classList.remove('open')});
+addEventListener('keydown',e=>{if(e.key==='Escape')modalBackdrop.classList.remove('open')});
+
+/* ═══════════════════ НАВИГАЦИЯ ═══════════════════ */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40));
+
+/* ═══════════════════ СЧЁТЧИКИ ═══════════════════ */
+const counters=document.querySelectorAll('[data-count]');
+const counterObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target,target=+el.dataset.count;
+      let cur=0;const step=Math.max(1,Math.ceil(target/40));
+      const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.textContent=cur},22);
+      counterObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+counters.forEach(c=>counterObs.observe(c));
+
+/* ═══════════════════ REVEAL ═══════════════════ */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObs.unobserve(e.target)}});
+},{threshold:.12,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>revealObs.observe(el));
+
+/* ═══════════════════ ПАРАЛЛАКС ЛЕВИАФАНА ═══════════════════ */
+const leviathan=document.querySelector('.boss-section');
+addEventListener('mousemove',e=>{
+  if(!leviathan)return;
+  const r=leviathan.getBoundingClientRect();
+  if(r.top<innerHeight&&r.bottom>0){
+    const cx=(e.clientX/innerWidth-.5)*14,cy=(e.clientY/innerHeight-.5)*14;
+    leviathan.style.backgroundPosition=`${cx}px ${cy}px, ${-cx}px ${-cy}px, 0 0`;
+  }
+});
+
+/* ═══════════════════ МОБИЛЬНОЕ МЕНЮ ═══════════════════ */
+document.getElementById('burger').addEventListener('click',()=>{
+  const links=document.querySelector('.nav-links');
+  const open=links.style.display==='flex';
+  links.style.display=open?'none':'flex';
+  if(!open){
+    links.style.position='absolute';links.style.top='100%';links.style.left='0';
+    links.style.width='100%';links.style.flexDirection='column';links.style.gap='1rem';
+    links.style.padding='1.5rem';links.style.background='rgba(5,7,15,.97)';
+    links.style.borderBottom='1px solid var(--border)';
+  }
+});
+
+/* ═══════════════════ ЗВУК НА КНОПКАХ ═══════════════════ */
+document.querySelectorAll('.btn,.nav-cta').forEach(b=>{
+  b.addEventListener('mouseenter',()=>playBlip(1200,.04,'triangle',.03));
+  b.addEventListener('click',()=>playBlip(1600,.06,'sine',.05));
+});
+
+/* ═══════════════════ СТАРТ ═══════════════════ */
+renderAchievements();
+renderCreatures();
+renderShop();
+renderGear();
+updateAuction();
+updateHUD();
+updateDiveVisuals();
+</script>
+</body>
+</html>
